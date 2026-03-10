@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>hextrot</title>
+  <meta name="description" content="An independent software lab run by a disciplined systems builder who ships thoughtful tools over time." />
+  <meta property="og:title" content="hextrot" />
+  <meta property="og:description" content="An independent software lab. Thoughtful tools. Long time horizons." />
+  <meta property="og:url" content="https://hextrot.dev" />
+  <meta name="theme-color" content="#080808" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg:         #080808;
+      --surface:    #101010;
+      --border:     #1e1e1e;
+      --muted:      #3a3a3a;
+      --dim:        #606060;
+      --body:       #b0aca4;
+      --heading:    #e8e3db;
+      --accent:     #7a9e7e;
+      --accent-dim: #3d5440;
+      --font:       'Martian Mono', 'Courier New', monospace;
+    }
+
+    html {
+      font-size: 14px;
+      background: var(--bg);
+      color: var(--body);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Grain overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.6;
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 80px 32px 120px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    /* ── Header ───────────────────────────────── */
+    header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 72px;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards;
+      animation-delay: 0.05s;
+    }
+
+    .wordmark {
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      color: var(--heading);
+      text-transform: lowercase;
+    }
+
+    .wordmark span {
+      color: var(--accent);
+    }
+
+    .status-pill {
+      font-size: 0.7rem;
+      color: var(--dim);
+      letter-spacing: 0.06em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+
+    /* ── Hero ─────────────────────────────────── */
+    .hero {
+      margin-bottom: 64px;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards;
+      animation-delay: 0.15s;
+    }
+
+    .hero-label {
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .hero-headline {
+      font-size: 1.15rem;
+      font-weight: 300;
+      color: var(--heading);
+      line-height: 1.75;
+      letter-spacing: 0.01em;
+    }
+
+    .hero-headline em {
+      font-style: normal;
+      color: var(--accent);
+    }
+
+    /* ── Divider ──────────────────────────────── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 48px 0;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards;
+    }
+
+    /* ── Section ──────────────────────────────── */
+    section {
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards;
+    }
+
+    .section-label {
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    /* ── About ────────────────────────────────── */
+    .about-text {
+      font-size: 0.88rem;
+      line-height: 1.85;
+      color: var(--body);
+      font-weight: 300;
+    }
+
+    .about-text p + p {
+      margin-top: 16px;
+    }
+
+    /* ── Links ────────────────────────────────── */
+    .links-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .link-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--body);
+      transition: color 0.15s ease;
+      gap: 16px;
+    }
+
+    .link-row:last-child {
+      border-bottom: none;
+    }
+
+    .link-row:hover {
+      color: var(--heading);
+    }
+
+    .link-row:hover .link-arrow {
+      color: var(--accent);
+      transform: translateX(3px);
+    }
+
+    .link-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .link-key {
+      font-size: 0.7rem;
+      color: var(--dim);
+      letter-spacing: 0.08em;
+      width: 72px;
+      flex-shrink: 0;
+      font-weight: 400;
+    }
+
+    .link-name {
+      font-size: 0.85rem;
+      font-weight: 400;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .link-arrow {
+      font-size: 0.75rem;
+      color: var(--muted);
+      transition: color 0.15s ease, transform 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    /* ── Newsletter ───────────────────────────── */
+    .newsletter-sub {
+      font-size: 0.8rem;
+      color: var(--dim);
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .newsletter-form {
+      display: flex;
+      gap: 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+
+    .newsletter-form:focus-within {
+      border-color: var(--accent-dim);
+    }
+
+    .newsletter-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 12px 16px;
+      font-family: var(--font);
+      font-size: 0.82rem;
+      color: var(--heading);
+      letter-spacing: 0.03em;
+      min-width: 0;
+    }
+
+    .newsletter-input::placeholder {
+      color: var(--muted);
+    }
+
+    .newsletter-btn {
+      background: transparent;
+      border: none;
+      border-left: 1px solid var(--border);
+      padding: 12px 20px;
+      font-family: var(--font);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      color: var(--dim);
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: color 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .newsletter-btn:hover {
+      color: var(--heading);
+      background: var(--border);
+    }
+
+    .newsletter-btn:active {
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    .newsletter-note {
+      margin-top: 10px;
+      font-size: 0.68rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .form-message {
+      font-size: 0.78rem;
+      margin-top: 12px;
+      letter-spacing: 0.04em;
+      min-height: 1.2em;
+    }
+
+    .form-message.success { color: var(--accent); }
+    .form-message.error   { color: #b06060; }
+
+    /* ── Footer ───────────────────────────────── */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 0 32px 48px;
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards;
+      animation-delay: 0.7s;
+    }
+
+    /* ── Animations ───────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.3; }
+    }
+
+    /* Stagger delays */
+    header          { animation-delay: 0.05s; }
+    .hero           { animation-delay: 0.15s; }
+    .divider-1      { animation-delay: 0.25s; }
+    .about-section  { animation-delay: 0.30s; }
+    .divider-2      { animation-delay: 0.40s; }
+    .links-section  { animation-delay: 0.45s; }
+    .divider-3      { animation-delay: 0.55s; }
+    .news-section   { animation-delay: 0.60s; }
+    footer          { animation-delay: 0.70s; }
+
+    /* ── Responsive ───────────────────────────── */
+    @media (max-width: 480px) {
+      main { padding: 56px 24px 96px; }
+      .hero-headline { font-size: 1rem; }
+      .link-key { width: 56px; }
+    }
+  </style>
+</head>
+<body>
+
+<main>
+
+  <!-- Header -->
+  <header>
+    <div class="wordmark">hex<span>trot</span></div>
+    <div class="status-pill">
+      <span class="status-dot"></span>
+      building
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-label">// about this lab</div>
+    <p class="hero-headline">
+      An independent software lab.<br>
+      Run by a <em>disciplined systems builder</em><br>
+      who ships thoughtful tools over time.
+    </p>
+  </div>
+
+  <hr class="divider divider-1" />
+
+  <!-- About -->
+  <section class="about-section">
+    <div class="section-label">// background</div>
+    <div class="about-text">
+      <p>
+        I build software at the intersection of developer tooling, financial systems,
+        and applied AI — with a preference for well-scoped problems, strong interfaces,
+        and long-term maintainability over velocity.
+      </p>
+      <p>
+        Current projects span AI-native security tooling, fundamental analysis for
+        public equity markets, feature flag infrastructure for software delivery,
+        and payment message conversion utilities. Each one is a slow burn.
+      </p>
+      <p>
+        Based in Toronto. Working in public, at my own pace.
+      </p>
+    </div>
+  </section>
+
+  <hr class="divider divider-2" />
+
+  <!-- Links -->
+  <section class="links-section">
+    <div class="section-label">// find me at</div>
+    <div class="links-grid">
+      <a class="link-row" href="https://github.com/hextrot" target="_blank" rel="noopener">
+        <div class="link-left">
+          <span class="link-key">github</span>
+          <span class="link-name">github.com/hextrot</span>
+        </div>
+        <span class="link-arrow">→</span>
+      </a>
+      <a class="link-row" href="https://medium.com/@hextrot" target="_blank" rel="noopener">
+        <div class="link-left">
+          <span class="link-key">writing</span>
+          <span class="link-name">medium.com/@hextrot</span>
+        </div>
+        <span class="link-arrow">→</span>
+      </a>
+      <a class="link-row" href="https://twitter.com/hextrot" target="_blank" rel="noopener">
+        <div class="link-left">
+          <span class="link-key">x/twitter</span>
+          <span class="link-name">@hextrot</span>
+        </div>
+        <span class="link-arrow">→</span>
+      </a>
+      <a class="link-row" href="https://www.linkedin.com/in/hextrot" target="_blank" rel="noopener">
+        <div class="link-left">
+          <span class="link-key">linkedin</span>
+          <span class="link-name">linkedin.com/in/hextrot</span>
+        </div>
+        <span class="link-arrow">→</span>
+      </a>
+      <a class="link-row" href="mailto:hextrot@hextrot.dev">
+        <div class="link-left">
+          <span class="link-key">email</span>
+          <span class="link-name">hextrot@hextrot.dev</span>
+        </div>
+        <span class="link-arrow">→</span>
+      </a>
+    </div>
+  </section>
+
+  <hr class="divider divider-3" />
+
+  <!-- Newsletter -->
+  <section class="news-section">
+    <div class="section-label">// stay in the loop</div>
+    <p class="newsletter-sub">
+      Occasional notes on what I'm building, thinking, and shipping.
+      No cadence commitments. No noise.
+    </p>
+    <div class="newsletter-form" id="newsletterForm">
+      <input
+        class="newsletter-input"
+        type="email"
+        id="emailInput"
+        placeholder="your@email.com"
+        autocomplete="email"
+        spellcheck="false"
+      />
+      <button class="newsletter-btn" id="subscribeBtn" onclick="handleSubscribe()">
+        subscribe
+      </button>
+    </div>
+    <div class="newsletter-note">no tracking. unsubscribe anytime.</div>
+    <div class="form-message" id="formMessage"></div>
+  </section>
+
+</main>
+
+<footer>
+  hextrot.dev &nbsp;·&nbsp; toronto &nbsp;·&nbsp; built in public
+</footer>
+
+<script>
+  // ── Newsletter handler ─────────────────────────────────────────────────
+  // Wire this to Buttondown or Resend when ready.
+  // Buttondown: POST https://api.buttondown.email/v1/subscribers
+  // Resend:     POST https://api.resend.com/audiences/{id}/contacts
+  //
+  // Replace BUTTONDOWN_API_KEY below (or move to a serverless function).
+  // ─────────────────────────────────────────────────────────────────────
+
+  const PROVIDER = 'buttondown'; // 'buttondown' | 'resend' | 'mock'
+
+  async function handleSubscribe() {
+    const input = document.getElementById('emailInput');
+    const btn   = document.getElementById('subscribeBtn');
+    const msg   = document.getElementById('formMessage');
+    const email = input.value.trim();
+
+    msg.className = 'form-message';
+    msg.textContent = '';
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      msg.className = 'form-message error';
+      msg.textContent = '// invalid email address';
+      input.focus();
+      return;
+    }
+
+    btn.textContent = '...';
+    btn.disabled = true;
+    input.disabled = true;
+
+    try {
+      if (PROVIDER === 'mock') {
+        await new Promise(r => setTimeout(r, 800));
+        throw new Error('mock_unconfigured');
+      }
+
+      // ── Buttondown integration ────────────────────────────────────────
+      if (PROVIDER === 'buttondown') {
+        const res = await fetch('https://api.buttondown.email/v1/subscribers', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Token YOUR_BUTTONDOWN_API_KEY'
+          },
+          body: JSON.stringify({ email_address: email })
+        });
+        if (!res.ok) throw new Error(await res.text());
+      }
+
+      msg.className = 'form-message success';
+      msg.textContent = '// subscribed. talk soon.';
+      input.value = '';
+
+    } catch (err) {
+      console.error(err);
+      msg.className = 'form-message error';
+      msg.textContent = '// newsletter not yet configured — check back soon.';
+    } finally {
+      btn.textContent = 'subscribe';
+      btn.disabled = false;
+      input.disabled = false;
+    }
+  }
+
+  document.getElementById('emailInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleSubscribe();
+  });
+</script>
+
+</body>
+</html>
